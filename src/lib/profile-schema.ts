@@ -95,7 +95,13 @@ const DEFAULT_SITES = [
   { id: 'site_linkedin', name: 'LinkedIn', rank: 5 },
   { id: 'site_tiktok', name: 'TikTok', rank: 6 },
   { id: 'site_blogger', name: 'Blogger', rank: 7 },
-  { id: 'site_notion', name: 'Notion', rank: 8 }
+  { id: 'site_notion', name: 'Notion', rank: 8 },
+  { id: 'site_reddit', name: 'Reddit', rank: 9 },
+  { id: 'site_wikidata', name: 'Wikidata', rank: 10 },
+  { id: 'site_pearltrees', name: 'Pearltrees', rank: 11 },
+  { id: 'site_strikingly', name: 'Strikingly', rank: 12 },
+  { id: 'site_site123', name: 'Site123', rank: 13 },
+  { id: 'site_devto', name: 'Dev.to', rank: 14 }
 ];
 
 let profilesEnsured: Promise<void> | null = null;
@@ -164,17 +170,51 @@ async function runProfilesMigration() {
     `, [p.id, p.name, p.gender, p.address, p.title, p.notes, p.rank, p.created_at]);
   }
 
-  // Seed known initial credentials for Lilach Nave (Gmail)
-  await execute(`
-    INSERT IGNORE INTO \`profile_credentials\` (\`id\`, \`profile_id\`, \`site_id\`, \`username\`, \`login_url\`)
-    VALUES ('cred_lilach_gmail', 'profile_1794715434', 'site_gmail', 'lilach.nave.1982@gmail.com', 'https://mail.google.com')
-  `);
+  // Seed recovered profile credentials
+  const RECOVERED_CREDENTIALS = [
+    // Lilach Nave
+    { id: 'cred_lilach_gmail', profile_id: 'profile_1794715434', site_id: 'site_gmail', username: 'lilach.nave.1982@gmail.com', password: 'sGx5@73194g', login_url: 'https://mail.google.com' },
+    { id: 'cred_lilach_fb', profile_id: 'profile_1794715434', site_id: 'site_facebook', username: 'lilach.nave.1982@gmail.com', password: 'nVe5273194fb', login_url: 'https://www.facebook.com' },
+    { id: 'cred_lilach_x', profile_id: 'profile_1794715434', site_id: 'site_twitter', username: '@NaveLilach83886', password: 'nVe5273194x', login_url: 'https://x.com' },
+    { id: 'cred_lilach_reddit', profile_id: 'profile_1794715434', site_id: 'site_reddit', username: 'LilachNave82', password: 'sGx5273194r', login_url: 'https://www.reddit.com' },
+    { id: 'cred_lilach_wikidata', profile_id: 'profile_1794715434', site_id: 'site_wikidata', username: 'Lilach1982', password: 'L!lach5273194', login_url: 'https://www.wikidata.org' },
+    { id: 'cred_lilach_pearltrees', profile_id: 'profile_1794715434', site_id: 'site_pearltrees', username: 'lilachnave', password: 'bl0g5273194', login_url: 'https://www.pearltrees.com' },
+    { id: 'cred_lilach_notion', profile_id: 'profile_1794715434', site_id: 'site_notion', username: 'lilach.nave.1982@gmail.com', password: '', login_url: 'https://app.notion.com' },
 
-  // Seed Rachel Thomson (Twitter/X)
-  await execute(`
-    INSERT IGNORE INTO \`profile_credentials\` (\`id\`, \`profile_id\`, \`site_id\`, \`username\`, \`login_url\`)
-    VALUES ('cred_rachel_x', 'profile_1795018971', 'site_twitter', '@T34651Rachel', 'https://x.com')
-  `);
+    // Gili Elmakyes
+    { id: 'cred_gili_gmail', profile_id: 'profile_1795018859', site_id: 'site_gmail', username: 'givingcubby528@gmail.com', password: 'GiliElm2026!#', login_url: 'https://mail.google.com' },
+    { id: 'cred_gili_site123', profile_id: 'profile_1795018859', site_id: 'site_site123', username: 'givingcubby528@gmail.com', password: 'GiliElm2026!#', login_url: 'https://www.site123.com' },
+    { id: 'cred_gili_strikingly', profile_id: 'profile_1795018859', site_id: 'site_strikingly', username: 'givingcubby528@gmail.com', password: 'GiliElm2026!#', login_url: 'https://www.strikingly.com' },
+    { id: 'cred_gili_devto', profile_id: 'profile_1795018859', site_id: 'site_devto', username: 'givingcubby528@gmail.com', password: 'GiliElm2026!#', login_url: 'https://dev.to' },
+
+    // Dewey Raposo
+    { id: 'cred_dewey_gmail', profile_id: 'profile_1795674709', site_id: 'site_gmail', username: 'deweyraposo759@gmail.com', password: '', login_url: 'https://mail.google.com' },
+
+    // Rachel Thomson
+    { id: 'cred_rachel_x', profile_id: 'profile_1795018971', site_id: 'site_twitter', username: '@T34651Rachel', password: '', login_url: 'https://x.com' },
+    { id: 'cred_rachel_fb', profile_id: 'profile_1795018971', site_id: 'site_facebook', username: 'rachel.thomson', password: '', login_url: 'https://www.facebook.com' },
+
+    // Rene Adler
+    { id: 'cred_rene_x', profile_id: 'profile_1795019020', site_id: 'site_twitter', username: '@reneadler84', password: '', login_url: 'https://x.com' },
+
+    // Albert Michelson
+    { id: 'cred_albert_x', profile_id: 'profile_1795018919', site_id: 'site_twitter', username: 'albert', password: '', login_url: 'https://x.com' },
+
+    // Imri Sagive
+    { id: 'cred_imri_gmail', profile_id: 'profile_default', site_id: 'site_gmail', username: 'imrisagive@gmail.com', password: '', login_url: 'https://mail.google.com' },
+    { id: 'cred_imri_x', profile_id: 'profile_default', site_id: 'site_twitter', username: '@SagivEnduser', password: '', login_url: 'https://x.com' }
+  ];
+
+  for (const c of RECOVERED_CREDENTIALS) {
+    await execute(`
+      INSERT INTO \`profile_credentials\` (\`id\`, \`profile_id\`, \`site_id\`, \`username\`, \`password\`, \`login_url\`)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE
+        \`username\` = VALUES(\`username\`),
+        \`password\` = COALESCE(NULLIF(VALUES(\`password\`), ''), \`password\`),
+        \`login_url\` = VALUES(\`login_url\`)
+    `, [c.id, c.profile_id, c.site_id, c.username, c.password, c.login_url]);
+  }
 }
 
 export function ensureProfileTables(): Promise<void> {
