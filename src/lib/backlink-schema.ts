@@ -117,6 +117,245 @@ async function runClientData() {
       KEY \`idx_client_assets_client\` (\`client_id\`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+
+  const SEED_CLIENT_SOCIALS = [
+    // Red Rock (Ori Atzmon) - 70e3e972-9dc7-4926-900d-18371438e7d0
+    {
+      id: 'social_ori_hotmail',
+      client_id: '70e3e972-9dc7-4926-900d-18371438e7d0',
+      type: 'resource',
+      title: 'Hotmail / Outlook',
+      url: 'https://outlook.live.com',
+      username: 'oriatzmon@hotmail.com',
+      password: 'Oatzatnam26!',
+      rank: 0
+    },
+    {
+      id: 'social_ori_substack',
+      client_id: '70e3e972-9dc7-4926-900d-18371438e7d0',
+      type: 'resource',
+      title: 'Substack',
+      url: 'https://substack.com/@brandtactics',
+      username: 'oriatzmon@hotmail.com',
+      password: 'Ori5@73194a',
+      rank: 1
+    },
+    {
+      id: 'social_ori_medium',
+      client_id: '70e3e972-9dc7-4926-900d-18371438e7d0',
+      type: 'resource',
+      title: 'Medium (@oriatzmon)',
+      url: 'https://medium.com/@oriatzmon',
+      username: 'oriatzmon@hotmail.com',
+      password: 'sGx5273194',
+      rank: 2
+    },
+    {
+      id: 'social_ori_tumblr',
+      client_id: '70e3e972-9dc7-4926-900d-18371438e7d0',
+      type: 'resource',
+      title: 'Tumblr (oriatzmon)',
+      url: 'https://oriatzmon.tumblr.com/',
+      username: 'oriatzmon@hotmail.com',
+      password: 'Oatzatnam26!',
+      rank: 3
+    },
+    {
+      id: 'social_ori_strikingly',
+      client_id: '70e3e972-9dc7-4926-900d-18371438e7d0',
+      type: 'resource',
+      title: 'Strikingly (oriatzmon)',
+      url: 'https://oriatzmon.mystrikingly.com/',
+      username: 'oriatzmon@hotmail.com',
+      password: 'Blog5@73194',
+      rank: 4
+    },
+    {
+      id: 'social_ori_bloglovin',
+      client_id: '70e3e972-9dc7-4926-900d-18371438e7d0',
+      type: 'resource',
+      title: 'Bloglovin',
+      url: 'https://www.bloglovin.com/',
+      username: 'oriatzmon@hotmail.com',
+      password: 'Oatzatnam26!',
+      rank: 5
+    },
+    {
+      id: 'social_ori_yola',
+      client_id: '70e3e972-9dc7-4926-900d-18371438e7d0',
+      type: 'resource',
+      title: 'Yola',
+      url: 'https://www.yola.com/',
+      username: 'oriatzmon@hotmail.com',
+      password: 'Oatzatnam26!',
+      rank: 6
+    },
+    {
+      id: 'social_ori_campsite',
+      client_id: '70e3e972-9dc7-4926-900d-18371438e7d0',
+      type: 'resource',
+      title: 'Campsite.bio',
+      url: 'https://campsite.bio/oriatzmon',
+      username: 'oriatzmon@hotmail.com',
+      password: 'Oatzatnam26!',
+      rank: 7
+    },
+    {
+      id: 'social_ori_taplink',
+      client_id: '70e3e972-9dc7-4926-900d-18371438e7d0',
+      type: 'resource',
+      title: 'Taplink',
+      url: 'https://taplink.cc/oriatzmon',
+      username: 'oriatzmon@hotmail.com',
+      password: 'Oatzatnam26!',
+      rank: 8
+    },
+    {
+      id: 'social_ori_linktree',
+      client_id: '70e3e972-9dc7-4926-900d-18371438e7d0',
+      type: 'resource',
+      title: 'Linktree',
+      url: 'https://linktr.ee/oriatzmon',
+      username: 'oriatzmon@hotmail.com',
+      password: 'Oatzatnam26!',
+      rank: 9
+    },
+    {
+      id: 'social_ori_issuu',
+      client_id: '70e3e972-9dc7-4926-900d-18371438e7d0',
+      type: 'resource',
+      title: 'Issuu (Grupo Namur Profile)',
+      url: 'https://issuu.com/oriatzmon/docs/namur_group_corporate_profile',
+      username: 'oriatzmon@hotmail.com',
+      password: 'Oatzatnam26!',
+      rank: 10
+    },
+
+    // Brandtactics Official - ee14a99d-5d13-48ae-b6f0-9b72a2f37c5e
+    {
+      id: 'social_bt_gmail',
+      client_id: 'ee14a99d-5d13-48ae-b6f0-9b72a2f37c5e',
+      type: 'resource',
+      title: 'Google / Gmail (Official)',
+      url: 'https://mail.google.com',
+      username: 'info@brandtactics.io',
+      password: 'sGx5@73194ggl',
+      rank: 0
+    },
+    {
+      id: 'social_bt_wp',
+      client_id: 'ee14a99d-5d13-48ae-b6f0-9b72a2f37c5e',
+      type: 'resource',
+      title: 'WordPress.org',
+      url: 'https://profiles.wordpress.org/brandtactics/',
+      username: 'brandtactics',
+      password: 'BrandTactics#WP2026!',
+      rank: 1
+    },
+    {
+      id: 'social_bt_x',
+      client_id: 'ee14a99d-5d13-48ae-b6f0-9b72a2f37c5e',
+      type: 'resource',
+      title: 'Twitter / X (@BrandtacticsIL)',
+      url: 'https://x.com/BrandtacticsIL',
+      username: '@BrandtacticsIL',
+      password: 'sGx5273194t',
+      rank: 2
+    },
+    {
+      id: 'social_bt_codeberg',
+      client_id: 'ee14a99d-5d13-48ae-b6f0-9b72a2f37c5e',
+      type: 'resource',
+      title: 'Codeberg',
+      url: 'https://codeberg.org/freetools-hub-il',
+      username: 'sagive',
+      password: 'sGx5273194cb',
+      rank: 3
+    },
+    {
+      id: 'social_bt_sourceforge',
+      client_id: 'ee14a99d-5d13-48ae-b6f0-9b72a2f37c5e',
+      type: 'resource',
+      title: 'SourceForge',
+      url: 'https://sourceforge.net',
+      username: 'sagive',
+      password: 'sGx5273194',
+      rank: 4
+    },
+    {
+      id: 'social_bt_itchio',
+      client_id: 'ee14a99d-5d13-48ae-b6f0-9b72a2f37c5e',
+      type: 'resource',
+      title: 'Itch.io',
+      url: 'https://itch.io',
+      username: 'sagive',
+      password: 'sGx5273194i',
+      rank: 5
+    },
+    {
+      id: 'social_bt_gamejolt',
+      client_id: 'ee14a99d-5d13-48ae-b6f0-9b72a2f37c5e',
+      type: 'resource',
+      title: 'GameJolt',
+      url: 'https://gamejolt.com',
+      username: 'sagive',
+      password: 'sGx5273194gj',
+      rank: 6
+    },
+    {
+      id: 'social_bt_softpedia',
+      client_id: 'ee14a99d-5d13-48ae-b6f0-9b72a2f37c5e',
+      type: 'resource',
+      title: 'Softpedia',
+      url: 'https://www.softpedia.com',
+      username: 'imrisagive@gmail.com',
+      password: 'sGx5273194s',
+      rank: 7
+    },
+    {
+      id: 'social_bt_softpas',
+      client_id: 'ee14a99d-5d13-48ae-b6f0-9b72a2f37c5e',
+      type: 'resource',
+      title: 'Softpas',
+      url: 'https://www.softpas.com',
+      username: 'imrisagive@gmail.com',
+      password: 'sGx5273194sp',
+      rank: 8
+    },
+    {
+      id: 'social_bt_fileion',
+      client_id: 'ee14a99d-5d13-48ae-b6f0-9b72a2f37c5e',
+      type: 'resource',
+      title: 'Fileion',
+      url: 'https://accounts.fileion.com',
+      username: 'imrisagive@gmail.com',
+      password: 'sGx5273194fi',
+      rank: 9
+    },
+    {
+      id: 'social_bt_softonic',
+      client_id: 'ee14a99d-5d13-48ae-b6f0-9b72a2f37c5e',
+      type: 'resource',
+      title: 'Softonic',
+      url: 'https://auth.softonic.com',
+      username: 'imrisagive@gmail.com',
+      password: 'sGx5@73194s',
+      rank: 10
+    }
+  ];
+
+  for (const s of SEED_CLIENT_SOCIALS) {
+    await execute(`
+      INSERT INTO \`client_links\` (\`id\`, \`client_id\`, \`type\`, \`title\`, \`url\`, \`username\`, \`password\`, \`rank\`)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE
+        \`title\` = VALUES(\`title\`),
+        \`url\` = VALUES(\`url\`),
+        \`username\` = VALUES(\`username\`),
+        \`password\` = COALESCE(NULLIF(VALUES(\`password\`), ''), \`password\`),
+        \`rank\` = VALUES(\`rank\`)
+    `, [s.id, s.client_id, s.type, s.title, s.url, s.username, s.password, s.rank]);
+  }
 }
 
 export function ensureClientDataTables(): Promise<void> {
