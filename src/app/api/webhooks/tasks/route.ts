@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { query, execute } from '@/lib/mysql';
 import crypto from 'crypto';
 
+export const dynamic = 'force-dynamic';
+
 /**
  * Validates the incoming webhook secret from header or query param
  */

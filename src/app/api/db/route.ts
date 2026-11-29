@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { query, execute } from '@/lib/mysql';
 import { getSessionUser } from '@/lib/auth';
 
+export const dynamic = 'force-dynamic';
+
 // Whitelist of allowed tables for security
 const ALLOWED_TABLES = new Set([
   'clients',
@@ -225,7 +227,10 @@ export async function POST(req: Request) {
         }
       }
 
-      return NextResponse.json({ data: rows, count: totalCount ?? rows.length, error: null });
+      return NextResponse.json(
+        { data: rows, count: totalCount ?? rows.length, error: null },
+        { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+      );
     }
 
     if (action === 'insert') {

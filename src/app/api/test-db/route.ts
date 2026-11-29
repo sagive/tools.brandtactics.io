@@ -1,18 +1,24 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase';
+import { query } from '@/lib/mysql';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-  const supabase = createClient(supabaseUrl, supabaseServiceKey);
+  try {
+    const tasks = await query<any>(`
+      SELECT t.id, t.title, t.description, t.status, t.client_id, c.name as client_name, t.created_at, t.assignee
+      FROM \`tasks\` t
+      LEFT JOIN \`clients\` c ON t.client_id = c.id
+      ORDER BY t.created_at DESC
+      LIMIT 10
+    `);
 
-  const { data, error } = await supabase.from('email_updates').select('*').order('sent_date', { ascending: false }).limit(3);
-
-  return NextResponse.json({
-    envUrl: supabaseUrl,
-    error,
-    data
-  });
+    return NextResponse.json({
+      success: true,
+      count: tasks.length,
+      latest_tasks: tasks
+    });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+  }
 }

@@ -119,7 +119,7 @@ export default function GlobalTasksPage() {
         query = query.eq('status', 'Completed');
       }
 
-      const { data, error } = await query.order("created_at", { ascending: true });
+      const { data, error } = await query.order("created_at", { ascending: false });
         
       if (error) throw error;
       
