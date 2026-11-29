@@ -212,6 +212,8 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       message: 'Task created successfully',
+      task_id: taskId,
+      task_url: `https://tools.brandtactics.io/tasks?task=${taskId}`,
       task: {
         id: taskId,
         client_id: clientId,
@@ -220,6 +222,9 @@ export async function POST(request: Request) {
         status: status || 'Pending',
         priority: priority || 'Medium',
         assignee: assignee || null,
+        requester: requester || 'Chrome Extension',
+        end_date: end_date || null,
+        is_mini_task: Boolean(is_mini_task),
         created_at: nowIso,
       }
     }, { status: 201 });
