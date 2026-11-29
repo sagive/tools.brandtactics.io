@@ -1403,6 +1403,128 @@ function SettingsContent() {
                 </CardContent>
               </Card>
 
+              <Card className="shadow-sm border-gray-200 overflow-hidden">
+                <CardHeader className="bg-gray-50/50 border-b border-gray-200 py-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="bg-green-100 text-green-700 p-2 rounded-lg">
+                        <ListChecks className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-sm font-bold flex items-center gap-2">
+                          Remote Tasks (Chrome Extension)
+                          <Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-green-200 text-[10px] h-5">ACTIVE</Badge>
+                        </CardTitle>
+                        <CardDescription className="text-xs">Fetch clients & submit tasks remotely from Chrome extensions or external automations.</CardDescription>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="font-mono text-[10px] bg-white">GET / POST</Badge>
+                      <code className="text-[10px] bg-gray-100 px-2 py-1 rounded border">/api/webhooks/tasks</code>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
+                    <div className="p-6 space-y-6">
+                      <div className="space-y-3">
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Endpoint Access</Label>
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between text-[11px] mb-1">
+                            <span className="text-gray-500">Public URL</span>
+                            <button 
+                              onClick={() => {
+                                const url = `${window.location.origin}/api/webhooks/tasks`;
+                                navigator.clipboard.writeText(url);
+                                toast.success("URL copied");
+                              }}
+                              className="text-blue-600 hover:underline flex items-center gap-1"
+                            >
+                              <Copy className="w-3 h-3" /> Copy URL
+                            </button>
+                          </div>
+                          <Input 
+                            readOnly 
+                            value={typeof window !== 'undefined' ? `${window.location.origin}/api/webhooks/tasks` : "/api/webhooks/tasks"} 
+                            className="bg-gray-50 font-mono text-xs border-gray-200 h-9" 
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Supported Methods</Label>
+                        <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg space-y-2 text-xs">
+                          <p><strong className="text-green-700 font-mono">GET</strong>: Returns <code>clients</code> & <code>users</code> for populating Chrome Extension dropdowns.</p>
+                          <p><strong className="text-blue-700 font-mono">POST</strong>: Submits and creates a new task in the workspace.</p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Required Authentication</Label>
+                        <div className="p-4 bg-gray-950 rounded-xl border border-gray-800 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-bold text-gray-500 font-mono">Header Key</span>
+                            <span className="text-[10px] font-bold text-purple-400 font-mono">X-Webhook-Secret</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-bold text-gray-500 font-mono">Value</span>
+                            <span className="text-[10px] font-bold text-green-400 font-mono select-all">
+                              {webhookSecret || "Not configured"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-6 bg-gray-50/50 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Sample POST Payload (JSON)</Label>
+                        <Badge variant="outline" className="text-[9px] bg-white">Example</Badge>
+                      </div>
+                      <div className="relative group">
+                        <pre className="bg-white border border-gray-200 rounded-xl p-4 text-[11px] font-mono leading-relaxed text-gray-700 overflow-x-auto shadow-sm">
+                          {JSON.stringify({
+                            client_id: "CLIENT-UUID-OR-LEAVE-EMPTY",
+                            client_name: "Client Name (Alternative if ID not provided)",
+                            title: "Fix canonical tags on client blog",
+                            description: "<p>Captured from browser. URL: https://example.com</p>",
+                            priority: "High",
+                            assignee: "Arik",
+                            requester: "Chrome Extension",
+                            end_date: "2026-12-10",
+                            is_mini_task: false
+                          }, null, 2)}
+                        </pre>
+                        <button 
+                          onClick={() => {
+                            navigator.clipboard.writeText(JSON.stringify({
+                              client_id: "CLIENT-UUID-OR-LEAVE-EMPTY",
+                              client_name: "Client Name (Alternative if ID not provided)",
+                              title: "Fix canonical tags on client blog",
+                              description: "<p>Captured from browser. URL: https://example.com</p>",
+                              priority: "High",
+                              assignee: "Arik",
+                              requester: "Chrome Extension",
+                              end_date: "2026-12-10",
+                              is_mini_task: false
+                            }, null, 2));
+                            toast.success("Payload copied");
+                          }}
+                          className="absolute top-3 right-3 p-2 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <Copy className="w-3.5 h-3.5 text-gray-500" />
+                        </button>
+                      </div>
+                      <div className="p-3 bg-green-50 border border-green-100 rounded-lg">
+                        <p className="text-[10px] text-green-800 leading-normal">
+                          <strong>Extension Tip:</strong> Provide <code>client_id</code> (or <code>client_name</code>). Supported priorities: <code>Low</code>, <code>Medium</code>, <code>High</code>, <code>Urgent</code>.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
               <div className="h-px bg-gray-200" />
 
               <div className="space-y-6 pb-12">
