@@ -64,9 +64,12 @@ export async function POST(req: Request) {
       const hasProfileCredsRelation = /profile_credentials\s*\(/i.test(selectStr);
       const hasProfileSitesRelation = /profile_sites\s*\(/i.test(selectStr);
 
-      // Strip out relation brackets for the primary SQL SELECT clause
-      let cleanCols = selectStr
-        .replace(/[a-zA-Z0-9_]+\s*\([^)]*\)/g, '')
+      // Strip out relation brackets for the primary SQL SELECT clause (handling nested relations like table(col, sub(col)))
+      let cleanCols = selectStr;
+      while (/[a-zA-Z0-9_]+\s*\([^()]*\)/.test(cleanCols)) {
+        cleanCols = cleanCols.replace(/[a-zA-Z0-9_]+\s*\([^()]*\)/g, '');
+      }
+      cleanCols = cleanCols
         .split(',')
         .map(c => c.trim())
         .filter(Boolean)
