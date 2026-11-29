@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     async function initAuth() {
       try {
-        const res = await fetch('/api/auth/session');
+        const res = await fetch(`/api/auth/session?_=${Date.now()}`, { cache: 'no-store', credentials: 'same-origin' });
         const json = await res.json();
         if (json.authenticated && json.user) {
           const u = json.user;
