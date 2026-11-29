@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { query, execute } from '@/lib/mysql';
 import { getSessionUser } from '@/lib/auth';
+import { ensureBacklinkTables } from '@/lib/backlink-schema';
+import crypto from 'crypto';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,6 +38,10 @@ export async function POST(req: Request) {
 
     if (!table || !ALLOWED_TABLES.has(table)) {
       return NextResponse.json({ error: `Invalid or unauthorized table: ${table}`, data: [] }, { status: 400 });
+    }
+
+    if (table === 'backlinks' || table === 'backlink_categories' || table === 'client_backlinks') {
+      await ensureBacklinkTables();
     }
 
     if (action === 'select') {
@@ -233,13 +239,22 @@ export async function POST(req: Request) {
       );
     }
 
-    if (action === 'insert') {
-      const records = Array.isArray(data) ? data : [data];
+    if (action === 'insert' || action === 'upsert') {
+      const UUID_TABLES = new Set(['backlinks', 'backlink_categories', 'client_backlinks']);
+      const records = (Array.isArray(data) ? data : [data]).map((r: any) =>
+        UUID_TABLES.has(table) && !r.id ? { id: crypto.randomUUID(), ...r } : r
+      );
       if (records.length === 0) return NextResponse.json({ data: [], error: null });
 
       const cols = Object.keys(records[0]).filter(c => /^[a-zA-Z0-9_]+$/.test(c));
       const placeholders = `(${cols.map(() => '?').join(', ')})`;
-      const sql = `INSERT INTO \`${table}\` (\`${cols.join('`, `')}\`) VALUES ${records.map(() => placeholders).join(', ')}`;
+      let sql = `INSERT INTO \`${table}\` (\`${cols.join('`, `')}\`) VALUES ${records.map(() => placeholders).join(', ')}`;
+      if (action === 'upsert') {
+        const updatable = cols.filter(c => c !== 'id' && c !== 'created_at');
+        if (updatable.length > 0) {
+          sql += ` ON DUPLICATE KEY UPDATE ${updatable.map(c => `\`${c}\` = VALUES(\`${c}\`)`).join(', ')}`;
+        }
+      }
       const params: any[] = [];
       for (const r of records) {
         for (const c of cols) {
