@@ -66,6 +66,15 @@ export default function GlobalTasksPage() {
 
     window.addEventListener("taskCreated", handleRefresh);
 
+    // Realtime is no longer available (MySQL) - poll so remotely created tasks appear
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') fetchTasks(true);
+    }, 30000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') fetchTasks(true);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
     const channel = supabase
       .channel('tasks-global-realtime')
       .on(
@@ -79,6 +88,8 @@ export default function GlobalTasksPage() {
 
     return () => {
       window.removeEventListener("taskCreated", handleRefresh);
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
       supabase.removeChannel(channel);
     };
   }, [statusFilter, profile?.id, isAdmin]);
@@ -101,8 +112,8 @@ export default function GlobalTasksPage() {
     localStorage.setItem('tasks-direction', newDir);
   };
 
-  const fetchTasks = async () => {
-    setIsLoading(true);
+  const fetchTasks = async (silent: boolean | unknown = false) => {
+    if (silent !== true) setIsLoading(true);
     try {
       let query = supabase
         .from("tasks")
@@ -134,7 +145,8 @@ export default function GlobalTasksPage() {
       formatted.sort((a: any, b: any) => {
         const aHigh = a.priority === 'High' ? 1 : 0;
         const bHigh = b.priority === 'High' ? 1 : 0;
-        return bHigh - aHigh;
+        if (bHigh !== aHigh) return bHigh - aHigh;
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       });
       
       if (profile && !isAdmin) {
