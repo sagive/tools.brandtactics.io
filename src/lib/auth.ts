@@ -19,7 +19,10 @@ export function getBaseUrl(req: Request): string {
   if (host.includes('0.0.0.0') || host.includes('127.0.0.1')) {
     host = 'tools.brandtactics.io';
   }
-  const proto = req.headers.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
+  const isPublicHost = host === 'tools.brandtactics.io';
+  const proto = isPublicHost
+    ? 'https'
+    : (req.headers.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https'));
   return `${proto}://${host}`;
 }
 
