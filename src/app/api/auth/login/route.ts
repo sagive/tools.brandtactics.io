@@ -1,14 +1,11 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { query, execute } from '@/lib/mysql';
+import { query } from '@/lib/mysql';
 import { SignJWT } from 'jose';
+import { JWT_SECRET } from '@/lib/auth';
 
 const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.AUTH_SECRET || process.env.CRON_SECRET || 'brandtactics_super_secure_auth_secret_2026'
-);
 
 export async function POST(req: Request) {
   try {
@@ -18,10 +15,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
+    const cleanEmail = String(email).toLowerCase().trim();
+
     // 1. Check if user exists and is active in MySQL
-    const users = await query<any>('SELECT id, email, full_name, status FROM users WHERE email = ? LIMIT 1', [email]);
+    const users = await query<any>(
+      'SELECT id, email, full_name, status FROM `users` WHERE LOWER(`email`) = ? LIMIT 1',
+      [cleanEmail]
+    );
+
     if (!users || users.length === 0) {
-      console.log(`Login attempt for non-existent user: ${email}`);
+      console.log(`Login attempt for non-existent user: ${cleanEmail}`);
+      // Return success to avoid email enumeration
       return NextResponse.json({ success: true, message: 'If account exists, email sent.' });
     }
 
@@ -51,12 +55,12 @@ export async function POST(req: Request) {
     }
 
     // 3. Send email via Resend
-    await resend.emails.send({
+    const sendResult = await resend.emails.send({
       from: 'BrandTactics <updates@tools.brandtactics.io>',
-      to: email,
+      to: cleanEmail,
       subject: 'Your Login Link - Brandtactics Tools',
       html: `
-        <div style="font-family: sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; rounded: 8px;">
+        <div style="font-family: sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
           <h2 style="color: #1f2937; margin-bottom: 16px;">Hello ${user.full_name || 'there'},</h2>
           <p style="color: #4b5563; line-height: 1.5;">Click the secure button below to log in to your Brandtactics account. This link will expire in 15 minutes.</p>
           <div style="margin: 28px 0;">
@@ -67,7 +71,12 @@ export async function POST(req: Request) {
       `,
     });
 
-    return NextResponse.json({ success: true, message: 'If account exists, email sent.' });
+    if (sendResult.error) {
+      console.error('Resend API error:', sendResult.error);
+      return NextResponse.json({ error: sendResult.error.message || 'Failed to send login email' }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true, message: 'Magic link sent! Please check your inbox.' });
   } catch (err: any) {
     console.error('Login error:', err);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
