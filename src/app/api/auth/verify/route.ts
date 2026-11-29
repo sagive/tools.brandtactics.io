@@ -1,17 +1,16 @@
 import { NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
 import { query } from '@/lib/mysql';
-import { createSessionResponse, JWT_SECRET } from '@/lib/auth';
+import { createSessionResponse, JWT_SECRET, getBaseUrl } from '@/lib/auth';
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const token = searchParams.get('token');
 
-  const redirectLoginUrl = new URL('/login', req.url);
+  const baseUrl = getBaseUrl(req);
 
   if (!token) {
-    redirectLoginUrl.searchParams.set('error', 'Invalid login link');
-    return NextResponse.redirect(redirectLoginUrl);
+    return NextResponse.redirect(`${baseUrl}/login?error=Invalid login link`);
   }
 
   try {
@@ -19,8 +18,7 @@ export async function GET(req: Request) {
       clockTolerance: 60, // allow 60s clock skew
     });
     if (!payload || !payload.email || payload.type !== 'magiclink') {
-      redirectLoginUrl.searchParams.set('error', 'Invalid or expired login link');
-      return NextResponse.redirect(redirectLoginUrl);
+      return NextResponse.redirect(`${baseUrl}/login?error=Invalid or expired login link`);
     }
 
     const email = String(payload.email).toLowerCase().trim();
@@ -30,8 +28,7 @@ export async function GET(req: Request) {
     );
 
     if (!users || users.length === 0) {
-      redirectLoginUrl.searchParams.set('error', 'User not found or inactive');
-      return NextResponse.redirect(redirectLoginUrl);
+      return NextResponse.redirect(`${baseUrl}/login?error=Unauthorized: User not found or inactive`);
     }
 
     const user = users[0];
@@ -46,7 +43,6 @@ export async function GET(req: Request) {
       }
     }
 
-    const dashboardUrl = new URL('/dashboard', req.url);
     return await createSessionResponse({
       id: user.id,
       email: user.email,
@@ -55,10 +51,9 @@ export async function GET(req: Request) {
       avatar_url: user.avatar_url || '',
       accessible_clients: Array.isArray(accessible) ? accessible : [],
       status: user.status || 'active',
-    }, dashboardUrl.toString());
+    }, `${baseUrl}/dashboard`);
   } catch (err) {
     console.error('Magic link verification error:', err);
-    redirectLoginUrl.searchParams.set('error', 'Login link has expired. Please request a new one.');
-    return NextResponse.redirect(redirectLoginUrl);
+    return NextResponse.redirect(`${baseUrl}/login?error=Login link has expired. Please request a new one.`);
   }
 }

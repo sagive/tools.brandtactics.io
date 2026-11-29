@@ -9,6 +9,20 @@ export const JWT_SECRET = new TextEncoder().encode(
 
 export const COOKIE_NAME = 'bt_session_token';
 
+/**
+ * Returns the public origin (ignoring internal 0.0.0.0 reverse proxy host)
+ */
+export function getBaseUrl(req: Request): string {
+  const forwardedHost = req.headers.get('x-forwarded-host');
+  let host = forwardedHost || req.headers.get('host') || 'tools.brandtactics.io';
+  // Strip internal ports if present
+  if (host.includes('0.0.0.0') || host.includes('127.0.0.1')) {
+    host = 'tools.brandtactics.io';
+  }
+  const proto = req.headers.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
+  return `${proto}://${host}`;
+}
+
 export interface AuthUser {
   id: string;
   email: string;

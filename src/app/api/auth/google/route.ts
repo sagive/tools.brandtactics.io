@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
+import { getBaseUrl } from '@/lib/auth';
 
 export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
   const clientId = process.env.GOOGLE_CLIENT_ID || '';
-  const host = req.headers.get('host') || 'tools.brandtactics.io';
-  const protocol = host.includes('localhost') ? 'http' : 'https';
-  const redirectUri = `${protocol}://${host}/api/auth/google/callback`;
+  const baseUrl = getBaseUrl(req);
+  const redirectUri = `${baseUrl}/api/auth/google/callback`;
 
   const state = Math.random().toString(36).substring(2);
 

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { query } from '@/lib/mysql';
 import { SignJWT } from 'jose';
-import { JWT_SECRET } from '@/lib/auth';
+import { JWT_SECRET, getBaseUrl } from '@/lib/auth';
 
 const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
@@ -45,9 +45,8 @@ export async function POST(req: Request) {
       .setExpirationTime('15m')
       .sign(JWT_SECRET);
 
-    const host = req.headers.get('host') || 'tools.brandtactics.io';
-    const protocol = host.includes('localhost') ? 'http' : 'https';
-    const actionUrl = `${protocol}://${host}/api/auth/verify?token=${token}`;
+    const baseUrl = getBaseUrl(req);
+    const actionUrl = `${baseUrl}/api/auth/verify?token=${token}`;
 
     if (!resend) {
       console.warn('RESEND_API_KEY not configured, cannot send email. Magic link:', actionUrl);

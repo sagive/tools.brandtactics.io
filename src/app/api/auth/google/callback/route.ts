@@ -1,23 +1,20 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/mysql';
-import { createSessionResponse } from '@/lib/auth';
+import { createSessionResponse, getBaseUrl } from '@/lib/auth';
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const code = searchParams.get('code');
   const error = searchParams.get('error');
 
-  const redirectLoginUrl = new URL('/login', req.url);
+  const baseUrl = getBaseUrl(req);
 
   if (error || !code) {
-    redirectLoginUrl.searchParams.set('error', 'Google authentication cancelled');
-    return NextResponse.redirect(redirectLoginUrl);
+    return NextResponse.redirect(`${baseUrl}/login?error=Google authentication cancelled`);
   }
 
   try {
-    const host = req.headers.get('host') || 'tools.brandtactics.io';
-    const protocol = host.includes('localhost') ? 'http' : 'https';
-    const redirectUri = `${protocol}://${host}/api/auth/google/callback`;
+    const redirectUri = `${baseUrl}/api/auth/google/callback`;
 
     const clientId = process.env.GOOGLE_CLIENT_ID || '';
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET || '';
@@ -38,8 +35,7 @@ export async function GET(req: Request) {
     const tokenData = await tokenRes.json();
     if (!tokenData.access_token) {
       console.error('Failed to get Google token:', tokenData);
-      redirectLoginUrl.searchParams.set('error', 'Failed to verify Google account');
-      return NextResponse.redirect(redirectLoginUrl);
+      return NextResponse.redirect(`${baseUrl}/login?error=Failed to verify Google account`);
     }
 
     // 2. Fetch Google profile info
@@ -49,8 +45,7 @@ export async function GET(req: Request) {
     const googleUser = await userRes.json();
 
     if (!googleUser.email) {
-      redirectLoginUrl.searchParams.set('error', 'No email returned from Google');
-      return NextResponse.redirect(redirectLoginUrl);
+      return NextResponse.redirect(`${baseUrl}/login?error=No email returned from Google`);
     }
 
     const email = String(googleUser.email).toLowerCase().trim();
@@ -63,14 +58,12 @@ export async function GET(req: Request) {
 
     if (!users || users.length === 0) {
       console.warn(`Unauthorized login attempt by non-member: ${email}`);
-      redirectLoginUrl.searchParams.set('error', 'Unauthorized: Email not registered in Brandtactics Tools');
-      return NextResponse.redirect(redirectLoginUrl);
+      return NextResponse.redirect(`${baseUrl}/login?error=Unauthorized: Email not registered in Brandtactics Tools`);
     }
 
     const user = users[0];
     if (user.status !== 'active') {
-      redirectLoginUrl.searchParams.set('error', 'Account is deactivated or pending invitation');
-      return NextResponse.redirect(redirectLoginUrl);
+      return NextResponse.redirect(`${baseUrl}/login?error=Account is deactivated or pending invitation`);
     }
 
     // 4. Create secure HTTP-only Session Cookie
@@ -85,7 +78,6 @@ export async function GET(req: Request) {
       }
     }
 
-    const dashboardUrl = new URL('/dashboard', req.url);
     return await createSessionResponse({
       id: user.id,
       email: user.email,
@@ -94,10 +86,9 @@ export async function GET(req: Request) {
       avatar_url: user.avatar_url || googleUser.picture || '',
       accessible_clients: Array.isArray(accessible) ? accessible : [],
       status: user.status || 'active',
-    }, dashboardUrl.toString());
+    }, `${baseUrl}/dashboard`);
   } catch (err: any) {
     console.error('Google OAuth callback error:', err);
-    redirectLoginUrl.searchParams.set('error', 'Authentication failed. Please try again.');
-    return NextResponse.redirect(redirectLoginUrl);
+    return NextResponse.redirect(`${baseUrl}/login?error=Authentication failed. Please try again.`);
   }
 }
