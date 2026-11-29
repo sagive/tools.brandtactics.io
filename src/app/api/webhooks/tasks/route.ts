@@ -45,6 +45,22 @@ async function validateSecret(request: Request): Promise<boolean> {
   return false;
 }
 
+/**
+ * Uniform JSON reply for the Chrome extension:
+ * { ok: boolean, status: 'submitted' | 'missing' | 'unauthorized' | 'not_found' | 'error', message: string, ...extra }
+ */
+function reply(
+  status: 'submitted' | 'missing' | 'unauthorized' | 'not_found' | 'error',
+  message: string,
+  httpStatus: number,
+  extra: Record<string, any> = {}
+) {
+  return NextResponse.json(
+    { ok: status === 'submitted', success: status === 'submitted', status, message, ...extra },
+    { status: httpStatus }
+  );
+}
+
 function stripHtml(html: string): string {
   if (!html) return '';
   return html.replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, ' ').trim();
@@ -60,7 +76,7 @@ function stripHtml(html: string): string {
 export async function GET(request: Request) {
   const isAuthorized = await validateSecret(request);
   if (!isAuthorized) {
-    return NextResponse.json({ error: 'Unauthorized: Invalid or missing webhook secret' }, { status: 401 });
+    return reply('unauthorized', 'סוד ה-Webhook חסר או שגוי', 401, { error: 'Unauthorized: Invalid or missing webhook secret' });
   }
 
   try {
@@ -113,11 +129,16 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const isAuthorized = await validateSecret(request);
   if (!isAuthorized) {
-    return NextResponse.json({ error: 'Unauthorized: Invalid or missing webhook secret' }, { status: 401 });
+    return reply('unauthorized', 'סוד ה-Webhook חסר או שגוי', 401, { error: 'Unauthorized: Invalid or missing webhook secret' });
   }
 
   try {
-    const body = await request.json();
+    let body: any;
+    try {
+      body = await request.json();
+    } catch {
+      return reply('missing', 'חסר: גוף הבקשה אינו JSON תקין', 400, { missing: ['body'], error: 'Invalid JSON body' });
+    }
     const {
       priority = 'Medium',
       assignee = null,
@@ -133,7 +154,7 @@ export async function POST(request: Request) {
     const description = (body.description || body.content || body.text || '').trim();
 
     if (!description) {
-      return NextResponse.json({ error: 'Task description is required' }, { status: 400 });
+      return reply('missing', 'חסר: תיאור המשימה (description)', 400, { missing: ['description'], error: 'Task description is required' });
     }
 
     // Auto-generate title from plain text summary of description (up to 100 chars, matching the web app)
@@ -155,15 +176,18 @@ export async function POST(request: Request) {
     }
 
     if (!clientId) {
-      return NextResponse.json({ 
-        error: 'client_id (or a valid matching client_name) is required to create a task' 
-      }, { status: 400 });
+      return reply(
+        'missing',
+        clientName ? `חסר: לא נמצא לקוח בשם "${clientName}"` : 'חסר: לקוח (client_id או client_name)',
+        400,
+        { missing: ['client_id'], error: 'client_id (or a valid matching client_name) is required to create a task' }
+      );
     }
 
     // Verify client exists
     const clientCheck = await query<any>('SELECT id, name FROM `clients` WHERE `id` = ? LIMIT 1', [clientId]);
     if (!clientCheck || clientCheck.length === 0) {
-      return NextResponse.json({ error: `Client with ID "${clientId}" not found` }, { status: 404 });
+      return reply('not_found', 'הלקוח לא נמצא', 404, { error: `Client with ID "${clientId}" not found` });
     }
 
     const taskId = crypto.randomUUID();
@@ -210,8 +234,10 @@ export async function POST(request: Request) {
     await execute(insertSql, params);
 
     return NextResponse.json({
+      ok: true,
       success: true,
-      message: 'Task created successfully',
+      status: 'submitted',
+      message: 'המשימה הוגשה בהצלחה',
       task_id: taskId,
       task_url: `https://tools.brandtactics.io/tasks?task=${taskId}`,
       task: {
@@ -231,6 +257,6 @@ export async function POST(request: Request) {
 
   } catch (err: any) {
     console.error('POST /api/webhooks/tasks error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to create task' }, { status: 500 });
+    return reply('error', 'שגיאת שרת: המשימה לא הוגשה', 500, { error: err.message || 'Failed to create task' });
   }
 }
