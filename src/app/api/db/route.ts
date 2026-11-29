@@ -255,7 +255,7 @@ export async function POST(req: Request) {
           // Also fetch sites if nested
           let siteMap = new Map<string, any>();
           if (hasProfileSitesRelation || true) {
-            const siteRows = await query<any>('SELECT id, name, rank FROM `profile_sites`');
+            const siteRows = await query<any>('SELECT `id`, `name`, `rank` FROM `profile_sites`');
             siteMap = new Map(siteRows.map(s => [s.id, s]));
           }
 
