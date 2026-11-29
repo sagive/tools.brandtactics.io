@@ -1486,8 +1486,7 @@ function SettingsContent() {
                           {JSON.stringify({
                             client_id: "CLIENT-UUID-OR-LEAVE-EMPTY",
                             client_name: "Client Name (Alternative if ID not provided)",
-                            title: "Fix canonical tags on client blog",
-                            description: "<p>Captured from browser. URL: https://example.com</p>",
+                            description: "<p>Check on-page SEO issues found on URL: https://example.com</p>",
                             priority: "High",
                             assignee: "Arik",
                             requester: "Chrome Extension",
@@ -1500,8 +1499,7 @@ function SettingsContent() {
                             navigator.clipboard.writeText(JSON.stringify({
                               client_id: "CLIENT-UUID-OR-LEAVE-EMPTY",
                               client_name: "Client Name (Alternative if ID not provided)",
-                              title: "Fix canonical tags on client blog",
-                              description: "<p>Captured from browser. URL: https://example.com</p>",
+                              description: "<p>Check on-page SEO issues found on URL: https://example.com</p>",
                               priority: "High",
                               assignee: "Arik",
                               requester: "Chrome Extension",

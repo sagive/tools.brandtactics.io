@@ -35,6 +35,11 @@ async function validateSecret(request: Request): Promise<boolean> {
   return false;
 }
 
+function stripHtml(html: string): string {
+  if (!html) return '';
+  return html.replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, ' ').trim();
+}
+
 /**
  * GET /api/webhooks/tasks
  * Retrieves metadata for the Chrome extension:
@@ -84,14 +89,13 @@ export async function GET(request: Request) {
  * {
  *   "client_id": "uuid",          // optional if client_name is provided
  *   "client_name": "Acme Inc",    // optional if client_id is provided
- *   "title": "Task title",        // required
- *   "description": "Task details",// optional HTML/text
+ *   "description": "Task details",// REQUIRED (HTML or plain text)
  *   "assignee": "Arik",           // optional user name or email
  *   "requester": "Sagive",        // optional (defaults to 'Chrome Extension')
  *   "priority": "Medium",         // 'Low' | 'Medium' | 'High' | 'Urgent'
  *   "end_date": "2026-12-05",     // optional ISO date
  *   "start_date": "2026-12-01",   // optional ISO date
- *   "estimate_hours": 2,          // optional number
+ *   "estimate_hours": 0,          // optional number
  *   "is_mini_task": false,        // optional boolean
  *   "status": "Pending"           // optional ('Pending' default)
  * }
@@ -105,8 +109,6 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const {
-      title,
-      description = '',
       priority = 'Medium',
       assignee = null,
       requester = 'Chrome Extension',
@@ -117,12 +119,19 @@ export async function POST(request: Request) {
       status = 'Pending'
     } = body;
 
+    // Support description or content or text
+    const description = (body.description || body.content || body.text || '').trim();
+
+    if (!description) {
+      return NextResponse.json({ error: 'Task description is required' }, { status: 400 });
+    }
+
+    // Auto-generate title from plain text summary of description (up to 100 chars, matching the web app)
+    const plainText = stripHtml(description);
+    const generatedTitle = (plainText || description).substring(0, 100);
+
     let clientId = body.client_id;
     const clientName = body.client_name;
-
-    if (!title || typeof title !== 'string' || !title.trim()) {
-      return NextResponse.json({ error: 'Task title is required' }, { status: 400 });
-    }
 
     // If client_id is not directly given, try resolving by client_name
     if (!clientId && clientName) {
@@ -173,8 +182,8 @@ export async function POST(request: Request) {
     const params = [
       taskId,
       clientId,
-      title.trim(),
-      description || '',
+      generatedTitle,
+      description,
       status || 'Pending',
       assignee || null,
       requester || 'Chrome Extension',
@@ -197,7 +206,7 @@ export async function POST(request: Request) {
         id: taskId,
         client_id: clientId,
         client_name: clientCheck[0].name,
-        title: title.trim(),
+        description: description,
         status: status || 'Pending',
         priority: priority || 'Medium',
         assignee: assignee || null,
