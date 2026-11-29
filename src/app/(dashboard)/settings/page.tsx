@@ -221,11 +221,16 @@ function SettingsContent() {
   const handleSaveWebhookSecret = async () => {
     setIsSavingWebhookSecret(true);
     try {
-      const { error } = await supabase.from('app_settings').update({ webhook_secret: webhookSecret }).eq('id', 'global');
-      if (error) throw error;
+      const res = await fetch('/api/settings/webhook-secret', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ webhook_secret: webhookSecret }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save');
       toast.success("Webhook secret saved successfully.");
     } catch (err: any) {
-      toast.error("Failed to save webhook secret. Make sure the 'webhook_secret' column exists.");
+      toast.error(err.message || "Failed to save webhook secret.");
     } finally {
       setIsSavingWebhookSecret(false);
     }
@@ -255,6 +260,12 @@ function SettingsContent() {
           if (data.gemini_api_key) setGeminiApiKey(data.gemini_api_key);
           if (data.webhook_secret) setWebhookSecret(data.webhook_secret);
           if (data.webhook_notes) setWebhookNotes(data.webhook_notes);
+
+        // Also fetch from webhook-secret API to ensure auto-table migration and accurate secret
+        fetch('/api/settings/webhook-secret')
+          .then(r => r.json())
+          .then(res => { if (res.success && res.webhook_secret) setWebhookSecret(res.webhook_secret); })
+          .catch(() => {});
           if (data.email_scenarios) {
             setEmailScenarios({
               task_assignment: {
