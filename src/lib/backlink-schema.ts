@@ -72,3 +72,59 @@ export function ensureBacklinkTables(): Promise<void> {
   }
   return ensured;
 }
+
+/**
+ * Client panel tables that were never exported from Supabase (social accounts, resources, gallery).
+ * Schema only (CREATE TABLE IF NOT EXISTS) - data must be re-entered or imported from a recovered export.
+ */
+let ensuredClientData: Promise<void> | null = null;
+
+async function runClientData() {
+  await execute(`
+    CREATE TABLE IF NOT EXISTS \`client_links\` (
+      \`id\` VARCHAR(36) NOT NULL PRIMARY KEY,
+      \`client_id\` VARCHAR(36) NOT NULL,
+      \`type\` VARCHAR(32) NOT NULL DEFAULT 'social',
+      \`title\` VARCHAR(255) NULL,
+      \`url\` TEXT NULL,
+      \`username\` TEXT NULL,
+      \`password\` TEXT NULL,
+      \`two_fa\` TEXT NULL,
+      \`rank\` INT NOT NULL DEFAULT 0,
+      \`created_at\` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+      KEY \`idx_client_links_client\` (\`client_id\`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+  await execute(`
+    CREATE TABLE IF NOT EXISTS \`client_resources\` (
+      \`id\` VARCHAR(36) NOT NULL PRIMARY KEY,
+      \`client_id\` VARCHAR(36) NOT NULL,
+      \`title\` VARCHAR(255) NULL,
+      \`url\` TEXT NULL,
+      \`icon_type\` VARCHAR(64) NOT NULL DEFAULT 'link',
+      \`rank\` INT NOT NULL DEFAULT 0,
+      \`created_at\` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+      KEY \`idx_client_resources_client\` (\`client_id\`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+  await execute(`
+    CREATE TABLE IF NOT EXISTS \`client_assets\` (
+      \`id\` VARCHAR(36) NOT NULL PRIMARY KEY,
+      \`client_id\` VARCHAR(36) NOT NULL,
+      \`storage_path\` TEXT NULL,
+      \`file_name\` VARCHAR(255) NULL,
+      \`created_at\` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+      KEY \`idx_client_assets_client\` (\`client_id\`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+}
+
+export function ensureClientDataTables(): Promise<void> {
+  if (!ensuredClientData) {
+    ensuredClientData = runClientData().catch((err) => {
+      ensuredClientData = null;
+      console.error('ensureClientDataTables failed:', err);
+    });
+  }
+  return ensuredClientData;
+}

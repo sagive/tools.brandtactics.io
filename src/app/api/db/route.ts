@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query, execute } from '@/lib/mysql';
 import { getSessionUser } from '@/lib/auth';
-import { ensureBacklinkTables } from '@/lib/backlink-schema';
+import { ensureBacklinkTables, ensureClientDataTables } from '@/lib/backlink-schema';
 import crypto from 'crypto';
 
 export const dynamic = 'force-dynamic';
@@ -42,6 +42,9 @@ export async function POST(req: Request) {
 
     if (table === 'backlinks' || table === 'backlink_categories' || table === 'client_backlinks') {
       await ensureBacklinkTables();
+    }
+    if (table === 'client_links' || table === 'client_resources' || table === 'client_assets') {
+      await ensureClientDataTables();
     }
 
     if (action === 'select') {
@@ -240,7 +243,7 @@ export async function POST(req: Request) {
     }
 
     if (action === 'insert' || action === 'upsert') {
-      const UUID_TABLES = new Set(['backlinks', 'backlink_categories', 'client_backlinks']);
+      const UUID_TABLES = new Set(['backlinks', 'backlink_categories', 'client_backlinks', 'client_links', 'client_resources', 'client_assets']);
       const records = (Array.isArray(data) ? data : [data]).map((r: any) =>
         UUID_TABLES.has(table) && !r.id ? { id: crypto.randomUUID(), ...r } : r
       );
