@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { query, execute } from '@/lib/mysql';
 import { getSessionUser } from '@/lib/auth';
 import { ensureBacklinkTables, ensureClientDataTables } from '@/lib/backlink-schema';
+import { ensureProfileTables } from '@/lib/profile-schema';
 import crypto from 'crypto';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,8 @@ const ALLOWED_TABLES = new Set([
   'tool_categories',
   'email_templates',
   'profile_sites',
+  'profiles_data',
+  'profile_credentials',
   'task_templates',
   'client_resources',
   'client_links',
@@ -46,6 +49,9 @@ export async function POST(req: Request) {
     if (table === 'client_links' || table === 'client_resources' || table === 'client_assets') {
       await ensureClientDataTables();
     }
+    if (table === 'profiles_data' || table === 'profile_credentials' || table === 'profile_sites') {
+      await ensureProfileTables();
+    }
 
     if (action === 'select') {
       // 1. Detect any nested relation requested in PostgREST format, e.g. "clients(name)", "tasks(id, status)"
@@ -55,6 +61,8 @@ export async function POST(req: Request) {
       const hasArticlesRelation = /articles\s*\(/i.test(selectStr);
       const hasEmailUpdatesRelation = /email_updates\s*\(/i.test(selectStr);
       const hasBacklinkCatsRelation = /backlink_categories\s*\(/i.test(selectStr);
+      const hasProfileCredsRelation = /profile_credentials\s*\(/i.test(selectStr);
+      const hasProfileSitesRelation = /profile_sites\s*\(/i.test(selectStr);
 
       // Strip out relation brackets for the primary SQL SELECT clause
       let cleanCols = selectStr
@@ -234,6 +242,34 @@ export async function POST(req: Request) {
             r.email_updates = emByClient.get(r.id) || [];
           }
         }
+
+        // F. Relation: profile_credentials on profiles_data
+        if (hasProfileCredsRelation && table === 'profiles_data') {
+          const profileIds = rows.map(r => r.id);
+          const placeholders = profileIds.map(() => '?').join(', ');
+          const credRows = await query<any>(`SELECT * FROM \`profile_credentials\` WHERE \`profile_id\` IN (${placeholders})`, profileIds);
+          
+          // Also fetch sites if nested
+          let siteMap = new Map<string, any>();
+          if (hasProfileSitesRelation || true) {
+            const siteRows = await query<any>('SELECT id, name, rank FROM `profile_sites`');
+            siteMap = new Map(siteRows.map(s => [s.id, s]));
+          }
+
+          const credsByProfile = new Map<string, any[]>();
+          for (const c of credRows) {
+            const list = credsByProfile.get(c.profile_id) || [];
+            list.push({
+              ...c,
+              profile_sites: c.site_id ? siteMap.get(c.site_id) || null : null
+            });
+            credsByProfile.set(c.profile_id, list);
+          }
+
+          for (const r of rows) {
+            r.profile_credentials = credsByProfile.get(r.id) || [];
+          }
+        }
       }
 
       return NextResponse.json(
@@ -243,7 +279,11 @@ export async function POST(req: Request) {
     }
 
     if (action === 'insert' || action === 'upsert') {
-      const UUID_TABLES = new Set(['backlinks', 'backlink_categories', 'client_backlinks', 'client_links', 'client_resources', 'client_assets']);
+      const UUID_TABLES = new Set([
+        'backlinks', 'backlink_categories', 'client_backlinks', 
+        'client_links', 'client_resources', 'client_assets',
+        'profiles_data', 'profile_credentials', 'profile_sites'
+      ]);
       const records = (Array.isArray(data) ? data : [data]).map((r: any) =>
         UUID_TABLES.has(table) && !r.id ? { id: crypto.randomUUID(), ...r } : r
       );
