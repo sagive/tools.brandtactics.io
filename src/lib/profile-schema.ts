@@ -191,17 +191,25 @@ async function runProfilesMigration() {
     { id: 'cred_dewey_gmail', profile_id: 'profile_1795674709', site_id: 'site_gmail', username: 'deweyraposo759@gmail.com', password: '', login_url: 'https://mail.google.com' },
 
     // Rachel Thomson
-    { id: 'cred_rachel_x', profile_id: 'profile_1795018971', site_id: 'site_twitter', username: '@T34651Rachel', password: '', login_url: 'https://x.com' },
+    { id: 'cred_rachel_gmail', profile_id: 'profile_1795018971', site_id: 'site_gmail', username: 'darrenhawk463@gmail.com', password: 'rjkyunh1!Q', login_url: 'https://mail.google.com' },
+    { id: 'cred_rachel_x', profile_id: 'profile_1795018971', site_id: 'site_twitter', username: '@T34651Rachel', password: '4tx95DRhTz', login_url: 'https://x.com' },
     { id: 'cred_rachel_fb', profile_id: 'profile_1795018971', site_id: 'site_facebook', username: 'rachel.thomson', password: '', login_url: 'https://www.facebook.com' },
 
     // Rene Adler
-    { id: 'cred_rene_x', profile_id: 'profile_1795019020', site_id: 'site_twitter', username: '@reneadler84', password: '', login_url: 'https://x.com' },
+    { id: 'cred_rene_gmail', profile_id: 'profile_1795019020', site_id: 'site_gmail', username: 'reneadler1997@gmail.com', password: '', login_url: 'https://mail.google.com' },
+    { id: 'cred_rene_fb', profile_id: 'profile_1795019020', site_id: 'site_facebook', username: 'reneadler1997@gmail.com', password: 'sGx5273194raf', login_url: 'https://www.facebook.com' },
+    { id: 'cred_rene_x', profile_id: 'profile_1795019020', site_id: 'site_twitter', username: '@reneadler84', password: 'sGx5273194rx', login_url: 'https://x.com' },
 
     // Albert Michelson
+    { id: 'cred_albert_gmail', profile_id: 'profile_1795018919', site_id: 'site_gmail', username: 'talime.banana1984@gmail.com', password: 'sGx5273194g', login_url: 'https://mail.google.com' },
     { id: 'cred_albert_x', profile_id: 'profile_1795018919', site_id: 'site_twitter', username: 'albert', password: '', login_url: 'https://x.com' },
 
+    // Brandtactic Outreach
+    { id: 'cred_outreach_gmail', profile_id: 'profile_brandtactic_outreach', site_id: 'site_gmail', username: 'info@brandtactics.io', password: 'sGx5@73194ggl', login_url: 'https://mail.google.com' },
+
     // Imri Sagive
-    { id: 'cred_imri_gmail', profile_id: 'profile_default', site_id: 'site_gmail', username: 'imrisagive@gmail.com', password: '', login_url: 'https://mail.google.com' },
+    { id: 'cred_imri_gmail', profile_id: 'profile_default', site_id: 'site_gmail', username: 'imrisagive@gmail.com', password: 'sGx5273194ggl', login_url: 'https://mail.google.com' },
+    { id: 'cred_imri_fb', profile_id: 'profile_default', site_id: 'site_facebook', username: 'imrisagive@hotmail.com', password: 'sGx5@73194fb', login_url: 'https://www.facebook.com' },
     { id: 'cred_imri_x', profile_id: 'profile_default', site_id: 'site_twitter', username: '@SagivEnduser', password: '', login_url: 'https://x.com' }
   ];
 
