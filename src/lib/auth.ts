@@ -52,6 +52,7 @@ export async function createSessionResponse(user: AuthUser, redirectUrl: string)
     .sign(JWT_SECRET);
 
   const response = NextResponse.redirect(redirectUrl);
+  response.headers.set('Cache-Control', 'private, no-store, no-cache, must-revalidate, max-age=0');
   
   // Set on response headers
   response.cookies.set(COOKIE_NAME, token, {
