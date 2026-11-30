@@ -283,6 +283,7 @@ export async function POST(req: Request) {
 
     if (action === 'insert' || action === 'upsert') {
       const UUID_TABLES = new Set([
+        'clients',
         'backlinks', 'backlink_categories', 'client_backlinks', 
         'client_links', 'client_resources', 'client_assets',
         'profiles_data', 'profile_credentials', 'profile_sites'

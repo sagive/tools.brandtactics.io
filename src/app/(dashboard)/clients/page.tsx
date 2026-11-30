@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/auth-provider";
 import { cn } from "@/lib/utils";
+import { NewClientDialog } from "@/components/new-client-dialog";
 
 function extractDomain(client: any): string | null {
   const raw = (client.website || client.name || "").trim();
@@ -75,7 +76,7 @@ export default function ClientsPage() {
   const [search, setSearch] = React.useState("");
   const [clients, setClients] = React.useState<any[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
-  const [isCreating, setIsCreating] = React.useState(false);
+  const [isNewClientOpen, setIsNewClientOpen] = React.useState(false);
   const [showArchived, setShowArchived] = React.useState(false);
   const [filterType, setFilterType] = React.useState<"all" | "client" | "ours">("all");
   const { profile, isLoading: isAuthLoading } = useAuth();
@@ -126,26 +127,6 @@ export default function ClientsPage() {
       return (a.name || "").localeCompare(b.name || "");
     });
 
-  const handleNewClient = async () => {
-    setIsCreating(true);
-    const { data, error } = await supabase
-      .from("clients")
-      .insert([{ name: "New Client", monthly_fee: 0 }])
-      .select()
-      .single();
-      
-    if (error) {
-      toast.error("Failed to create client: " + error.message);
-      setIsCreating(false);
-      return;
-    }
-    
-    if (data) {
-      toast.success("Created new client.");
-      router.push(`/clients/${data.id}`);
-    }
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -154,11 +135,10 @@ export default function ClientsPage() {
           <p className="text-gray-500 mt-1">Manage all your agency's clients here.</p>
         </div>
         <Button 
-          onClick={handleNewClient} 
-          disabled={isCreating}
+          onClick={() => setIsNewClientOpen(true)} 
           className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
         >
-          <Plus className="w-4 h-4 mr-2" /> {isCreating ? "Creating..." : "New Client"}
+          <Plus className="w-4 h-4 mr-2" /> New Client
         </Button>
       </div>
 
@@ -241,7 +221,7 @@ export default function ClientsPage() {
         <div className="text-gray-500 text-center py-20 bg-white border border-dashed rounded-lg">
            <h3 className="text-lg font-medium text-gray-900">No clients found</h3>
            <p className="mt-1">Click "New Client" to add your first client into the system.</p>
-           <Button onClick={handleNewClient} disabled={isCreating} className="mt-4 bg-blue-600">
+           <Button onClick={() => setIsNewClientOpen(true)} className="mt-4 bg-blue-600">
              <Plus className="w-4 h-4 mr-2" /> New Client
            </Button>
         </div>
@@ -289,6 +269,12 @@ export default function ClientsPage() {
           })}
         </div>
       )}
+
+      <NewClientDialog
+        open={isNewClientOpen}
+        onOpenChange={setIsNewClientOpen}
+        onClientCreated={fetchClients}
+      />
     </div>
   );
 }

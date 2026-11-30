@@ -114,16 +114,18 @@ class QueryBuilder {
 
   async single() {
     this.limitCount = 1;
-    const res = await this.executeSelect();
+    const res = this.action === 'select' ? await this.executeSelect() : await this.executeMutation();
     if (res.error) return { data: null, error: res.error };
-    return { data: res.data && res.data.length > 0 ? res.data[0] : null, error: null };
+    const items = Array.isArray(res.data) ? res.data : (res.data ? [res.data] : []);
+    return { data: items.length > 0 ? items[0] : null, error: null };
   }
 
   async maybeSingle() {
     this.limitCount = 1;
-    const res = await this.executeSelect();
+    const res = this.action === 'select' ? await this.executeSelect() : await this.executeMutation();
     if (res.error) return { data: null, error: res.error };
-    return { data: res.data && res.data.length > 0 ? res.data[0] : null, error: null };
+    const items = Array.isArray(res.data) ? res.data : (res.data ? [res.data] : []);
+    return { data: items.length > 0 ? items[0] : null, error: null };
   }
 
   then<TResult1 = { data: any; count?: number | null; error: any }, TResult2 = never>(
