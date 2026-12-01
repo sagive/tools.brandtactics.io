@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { EditToolDialog } from "@/components/edit-tool-dialog";
+import { BulkAddToolDialog } from "@/components/bulk-add-tool-dialog";
 import { ManageCategoriesDialog } from "@/components/manage-categories-dialog";
 import { 
   Plus, 
@@ -119,6 +120,15 @@ export default function ToolsDashboard() {
                </Button>
              }/>
              <ManageCategoriesDialog onCategoriesChanged={fetchData} />
+          </Dialog>
+
+          <Dialog>
+             <DialogTrigger render={
+               <Button variant="outline" className="gap-2">
+                 <LayoutGrid className="w-4 h-4" /> Bulk Add
+               </Button>
+             }/>
+             <BulkAddToolDialog onToolsSaved={fetchData} />
           </Dialog>
 
           <Dialog>
