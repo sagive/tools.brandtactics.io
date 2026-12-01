@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase';
+import { createClient } from '@/lib/supabase-server';
 import { Resend } from 'resend';
 import { sanitizeAndFixLinks } from '@/lib/link-utils';
 

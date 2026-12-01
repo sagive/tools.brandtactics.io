@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { createClient } from '@/lib/supabase';
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@/lib/supabase-server';
+import { supabase } from '@/lib/supabase-server';
 import { sanitizeAndFixLinks } from '@/lib/link-utils';
 
 const resendApiKey = process.env.RESEND_API_KEY;

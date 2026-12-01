@@ -12,7 +12,7 @@ class QueryBuilder {
   private mutationData: any = null;
   private selectCols: string = '*';
   private filters: Array<{ col: string; op: string; val: any }> = [];
-  private orderConfig?: { col: string; ascending: boolean };
+  private orderConfigs: Array<{ col: string; ascending: boolean }> = [];
   private limitCount?: number;
   private offsetCount?: number;
 
@@ -94,10 +94,10 @@ class QueryBuilder {
   }
 
   order(column: string, config?: { ascending?: boolean }) {
-    this.orderConfig = {
+    this.orderConfigs.push({
       col: column,
       ascending: config?.ascending !== false,
-    };
+    });
     return this;
   }
 
@@ -164,7 +164,7 @@ class QueryBuilder {
           table: this.tableName,
           select: this.selectCols,
           filters: this.filters,
-          orderBy: this.orderConfig,
+          orderBy: this.orderConfigs.length > 0 ? this.orderConfigs : undefined,
           limit: this.limitCount,
           offset: this.offsetCount,
           count: this.countOption?.count,
