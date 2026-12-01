@@ -15,7 +15,8 @@ export function getDbPool(): mysql.Pool {
       queueLimit: 0,
       enableKeepAlive: true,
       keepAliveInitialDelay: 0,
-    });
+      allowPublicKeyRetrieval: true,
+    } as mysql.PoolOptions);
   }
   return pool;
 }
