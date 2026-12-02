@@ -453,7 +453,7 @@ export default function ClientArticles({ params }: { params: Promise<{ id: strin
                           {article.live_url}
                         </a>
                       )}
-                      {article.categories && article.categories.length > 0 && (
+                      {Array.isArray(article.categories) && article.categories.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1">
                           {article.categories.map((c: string) => (
                             <span key={c} className="bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded text-[9px] font-semibold">

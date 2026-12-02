@@ -259,6 +259,33 @@ export async function executeDbOperation(reqBody: DbOperationRequest): Promise<D
       let rows = await query<any>(sql, params);
       if (!Array.isArray(rows)) rows = [];
 
+      // Normalize JSON-stringified columns returned by MySQL TEXT/LONGTEXT columns
+      const JSON_COLS = [
+        'categories',
+        'comments',
+        'client_managers',
+        'official_info',
+        'accessible_clients',
+        'repeater_data',
+        'email_scenarios',
+        'basic_tools',
+      ];
+      for (const r of rows) {
+        if (!r || typeof r !== 'object') continue;
+        for (const col of JSON_COLS) {
+          if (typeof r[col] === 'string') {
+            const trimmed = r[col].trim();
+            if ((trimmed.startsWith('[') && trimmed.endsWith(']')) || (trimmed.startsWith('{') && trimmed.endsWith('}'))) {
+              try {
+                r[col] = JSON.parse(trimmed);
+              } catch {
+                // leave as-is if not valid JSON
+              }
+            }
+          }
+        }
+      }
+
       if (rows.length > 0) {
         if (hasClientsRelation) {
           const clientIds = Array.from(new Set(rows.map((r) => r.client_id).filter(Boolean)));

@@ -238,7 +238,12 @@ export default function ArticleDetail({ params }: { params: Promise<{ id: string
           setClientComment(data.client_comment || "");
           setClientCommentAt(data.client_comment_at || "");
           setClientName(data.clients?.name || "");
-          setSelectedCategories(data.categories || []);
+          const parsedCats = Array.isArray(data.categories)
+            ? data.categories
+            : typeof data.categories === 'string'
+              ? (() => { try { const p = JSON.parse(data.categories); return Array.isArray(p) ? p : []; } catch { return []; } })()
+              : [];
+          setSelectedCategories(parsedCats);
           setScripts(data.scripts || "");
           if (data.clients?.article_categories) {
             const cats = data.clients.article_categories
