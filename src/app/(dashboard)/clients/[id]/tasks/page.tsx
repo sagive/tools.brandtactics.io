@@ -121,16 +121,24 @@ export default function ClientTasks({ params }: { params: Promise<{ id: string }
     return matchesSearch && matchesMyTasks && matchesMiniTask;
   });
 
+  const orderedTasks = miniTaskFilter === 'mini'
+    ? [...filteredTasks].sort((a, b) => {
+        const aTime = a.created_at ? new Date(a.created_at).getTime() : 0;
+        const bTime = b.created_at ? new Date(b.created_at).getTime() : 0;
+        return aTime - bTime;
+      })
+    : filteredTasks;
+
   const myTasksCount = tasks.filter(t => (
     (profile?.full_name && t.assignee === profile.full_name) || 
     (profile?.email && t.assignee === profile.email)
   )).length;
 
-  const pending = filteredTasks.filter(t => t.status === "Pending");
-  const active = filteredTasks.filter(t => t.status === "Working on it" || t.status === "Review");
-  const updateReady = filteredTasks.filter(t => t.status === "Update Ready");
-  const stuck = filteredTasks.filter(t => t.status === "Stuck");
-  const completed = filteredTasks.filter(t => t.status === "Completed");
+  const pending = orderedTasks.filter(t => t.status === "Pending");
+  const active = orderedTasks.filter(t => t.status === "Working on it" || t.status === "Review");
+  const updateReady = orderedTasks.filter(t => t.status === "Update Ready");
+  const stuck = orderedTasks.filter(t => t.status === "Stuck");
+  const completed = orderedTasks.filter(t => t.status === "Completed");
 
   return (
     <div className="space-y-6">
