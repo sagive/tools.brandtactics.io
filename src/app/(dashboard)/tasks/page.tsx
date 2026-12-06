@@ -189,6 +189,8 @@ export default function GlobalTasksPage() {
     (profile?.email && t.assignee === profile.email)
   )).length;
 
+  const miniTasksCount = tasks.filter(t => !!t.is_mini_task).length;
+
   const uniqueClients = Array.from(new Set(tasks.map(t => t.client).filter(Boolean))).sort();
 
   const pending = orderedTasks.filter(t => t.status === "Pending");
@@ -307,6 +309,14 @@ export default function GlobalTasksPage() {
               miniTaskFilter === 'mini' ? "bg-white" : "bg-purple-500"
             )} />
             Mini Tasks
+            {miniTasksCount > 0 && (
+              <span className={cn(
+                "ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold",
+                miniTaskFilter === 'mini' ? "bg-purple-500 text-white" : "bg-purple-100 text-purple-700"
+              )}>
+                {miniTasksCount}
+              </span>
+            )}
           </Button>
           
           <Dialog>

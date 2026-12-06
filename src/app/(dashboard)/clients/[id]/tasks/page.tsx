@@ -134,6 +134,8 @@ export default function ClientTasks({ params }: { params: Promise<{ id: string }
     (profile?.email && t.assignee === profile.email)
   )).length;
 
+  const miniTasksCount = tasks.filter(t => !!t.is_mini_task).length;
+
   const pending = orderedTasks.filter(t => t.status === "Pending");
   const active = orderedTasks.filter(t => t.status === "Working on it" || t.status === "Review");
   const updateReady = orderedTasks.filter(t => t.status === "Update Ready");
@@ -229,6 +231,14 @@ export default function ClientTasks({ params }: { params: Promise<{ id: string }
               miniTaskFilter === 'mini' ? "bg-white" : "bg-purple-500"
             )} />
             Mini Tasks
+            {miniTasksCount > 0 && (
+              <span className={cn(
+                "ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold",
+                miniTaskFilter === 'mini' ? "bg-purple-500 text-white" : "bg-purple-100 text-purple-700"
+              )}>
+                {miniTasksCount}
+              </span>
+            )}
           </Button>
         </div>
       </div>
