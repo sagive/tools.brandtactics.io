@@ -234,8 +234,8 @@ export default function ClientEmailsPage() {
                         <span className="text-xs sm:text-[13px] font-medium text-gray-600">
                           {email.scheduled_for 
                             ? format(new Date(email.scheduled_for), "HH:mm - dd/MM/yyyy") 
-                            : email.created_at 
-                              ? format(new Date(email.created_at), "HH:mm - dd/MM/yyyy") 
+                            : (email.sent_date || email.created_at)
+                              ? format(new Date(email.sent_date || email.created_at), "HH:mm - dd/MM/yyyy") 
                               : "N/A"}
                         </span>
                       </td>

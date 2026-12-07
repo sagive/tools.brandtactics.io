@@ -97,13 +97,15 @@ export async function POST(req: Request) {
       }
     }
     
-    // 5. Log to Supabase
+    // 5. Log to DB
+    const nowIso = new Date().toISOString();
     const { error: logError } = await authenticatedSupabase.from('email_updates').insert({
       client_id: clientId,
       title: subject,
       recipient_email: client.contact_email,
       status: status,
-      sent_date: new Date().toISOString(),
+      sent_date: nowIso,
+      created_at: nowIso,
       body: finalHtml,
       scheduled_for: scheduledFor ? new Date(scheduledFor).toISOString() : null
     });
