@@ -94,10 +94,19 @@ export async function processAndUploadEmailImages(htmlContent: string, clientId:
         continue;
       }
 
-      // 3. Replace src in original img tag and ensure responsive email styling
+      // 3. Replace src in original img tag and ensure responsive email styling + 2px black border
       let newImgTag = fullImgTag.replace(base64Src, data.url);
       if (!/style=/i.test(newImgTag)) {
-        newImgTag = newImgTag.replace(/<img\b/i, '<img style="max-width:100%;height:auto;border-radius:6px;"');
+        newImgTag = newImgTag.replace(
+          /<img\b/i,
+          '<img style="max-width:100%;height:auto;border-radius:6px;border:2px solid #000000;display:block;"'
+        );
+      } else {
+        newImgTag = newImgTag.replace(
+          /style=(["'])([^"']*)\1/i,
+          (_m, quote, existing) =>
+            `style=${quote}${existing.replace(/;?\s*$/, ';')}border:2px solid #000000;${quote}`
+        );
       }
       updatedHtml = updatedHtml.replace(fullImgTag, newImgTag);
     } catch (err) {
