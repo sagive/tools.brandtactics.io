@@ -1,9 +1,8 @@
-import { supabase } from "@/lib/supabase";
-
 /**
- * Converts a base64 image data URL to a low-weight WebP Blob using HTML5 Canvas
+ * Converts a base64 image data URL to a lightweight JPEG Blob using HTML5 Canvas.
+ * JPEG is used instead of WebP for 100% compatibility across all email clients (Gmail, Outlook, Apple Mail).
  */
-export async function convertBase64ToWebpBlob(base64DataUrl: string, quality: number = 0.8): Promise<Blob> {
+export async function convertBase64ToJpegBlob(base64DataUrl: string, quality: number = 0.85): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -12,8 +11,8 @@ export async function convertBase64ToWebpBlob(base64DataUrl: string, quality: nu
       let width = img.width;
       let height = img.height;
 
-      // Max width/height 1600px for optimal email rendering
-      const maxDim = 1600;
+      // Max width/height 1400px for crisp, lightweight email rendering
+      const maxDim = 1400;
       if (width > maxDim || height > maxDim) {
         if (width > height) {
           height = Math.round((height * maxDim) / width);
@@ -43,10 +42,10 @@ export async function convertBase64ToWebpBlob(base64DataUrl: string, quality: nu
           if (blob) {
             resolve(blob);
           } else {
-            reject(new Error("Failed to convert image to WebP"));
+            reject(new Error("Failed to convert image to JPEG"));
           }
         },
-        "image/webp",
+        "image/jpeg",
         quality
       );
     };
@@ -56,15 +55,16 @@ export async function convertBase64ToWebpBlob(base64DataUrl: string, quality: nu
 }
 
 /**
- * Finds all <img src="data:image/..."> in htmlContent, converts them to lightweight WebP,
- * uploads them to Supabase Storage bucket 'client-assets', and replaces base64 URIs with public CDN URLs.
+ * Finds all <img src="data:image/..."> in htmlContent, converts them to lightweight JPEG,
+ * uploads them to /api/media/upload (persisted in MySQL), and replaces base64 URIs with
+ * permanent public HTTPS URLs that render in all email clients and inside the app.
  */
 export async function processAndUploadEmailImages(htmlContent: string, clientId: string = "general"): Promise<string> {
   if (!htmlContent || typeof htmlContent !== "string") return htmlContent || "";
   if (!htmlContent.includes("data:image/")) return htmlContent;
 
   const base64Regex = /<img[^>]*src=["'](data:image\/[^"']+)["'][^>]*>/gi;
-  let matches = [...htmlContent.matchAll(base64Regex)];
+  const matches = [...htmlContent.matchAll(base64Regex)];
 
   if (matches.length === 0) return htmlContent;
 
@@ -75,35 +75,33 @@ export async function processAndUploadEmailImages(htmlContent: string, clientId:
     const base64Src = match[1];
 
     try {
-      // 1. Convert to low-weight WebP Blob
-      const webpBlob = await convertBase64ToWebpBlob(base64Src, 0.8);
+      // 1. Convert to lightweight JPEG Blob
+      const jpegBlob = await convertBase64ToJpegBlob(base64Src, 0.85);
 
-      // 2. Generate path in storage bucket
-      const randomId = Math.random().toString(36).substring(2, 10);
-      const filePath = `email-images/${clientId}/${Date.now()}-${randomId}.webp`;
+      // 2. Upload to /api/media/upload
+      const formData = new FormData();
+      formData.append("file", jpegBlob, `email-${Date.now()}.jpg`);
+      formData.append("clientId", clientId || "general");
 
-      // 3. Upload to Supabase Storage bucket 'client-assets'
-      const { error: uploadError } = await supabase.storage
-        .from("client-assets")
-        .upload(filePath, webpBlob, {
-          contentType: "image/webp",
-          upsert: true
-        });
+      const res = await fetch("/api/media/upload", {
+        method: "POST",
+        body: formData,
+      });
 
-      if (uploadError) {
-        console.error("Failed to upload WebP image to Supabase Storage:", uploadError);
+      const data = await res.json();
+      if (!res.ok || !data?.url) {
+        console.error("Failed to upload email image:", data?.error || res.statusText);
         continue;
       }
 
-      // 4. Get public URL
-      const { data } = supabase.storage.from("client-assets").getPublicUrl(filePath);
-      const publicUrl = data.publicUrl;
-
-      // 5. Replace src in original img tag
-      const newImgTag = fullImgTag.replace(base64Src, publicUrl);
+      // 3. Replace src in original img tag and ensure responsive email styling
+      let newImgTag = fullImgTag.replace(base64Src, data.url);
+      if (!/style=/i.test(newImgTag)) {
+        newImgTag = newImgTag.replace(/<img\b/i, '<img style="max-width:100%;height:auto;border-radius:6px;"');
+      }
       updatedHtml = updatedHtml.replace(fullImgTag, newImgTag);
     } catch (err) {
-      console.error("Error converting base64 image to WebP:", err);
+      console.error("Error processing email image:", err);
     }
   }
 
