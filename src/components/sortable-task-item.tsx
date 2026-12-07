@@ -44,6 +44,10 @@ export function SortableTaskItem({ task, onDelete, onUpdate, autoOpenTaskId, hid
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id });
 
   useEffect(() => {
+    setStatus(task.status);
+  }, [task.status]);
+
+  useEffect(() => {
     if (autoOpenTaskId === task.id) {
       setDialogOpen(true);
     }
@@ -108,15 +112,18 @@ export function SortableTaskItem({ task, onDelete, onUpdate, autoOpenTaskId, hid
     }
   };
 
-  const handleStatusChange = async (val: string) => {
+  const handleStatusChange = async (val: string | null) => {
+    if (!val || val === status) return;
+    const prevStatus = status;
     setStatus(val);
     try {
       const { error } = await supabase.from('tasks').update({ status: val }).eq('id', task.id);
       if (error) throw error;
       toast.success(`Task status updated to ${val}`);
+      onUpdate?.();
     } catch (error: any) {
       toast.error("Failed to update status");
-      setStatus(task.status); // revert
+      setStatus(prevStatus); // revert
     }
   };
 
