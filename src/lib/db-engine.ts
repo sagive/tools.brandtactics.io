@@ -459,8 +459,16 @@ export async function executeDbOperation(reqBody: DbOperationRequest): Promise<D
         sql += ` WHERE \`id\` = ?`;
         params.push(id);
       } else if (filters && filters.length > 0) {
-        const whereClauses = buildWhereClauses(table, filters, params);
-        sql += ` WHERE ` + whereClauses.join(' AND ');
+        const whereClauses = filters
+          .filter((f: any) => f && f.col)
+          .map((f: any) => {
+            const col = f.col.replace(/[^a-zA-Z0-9_]/g, '');
+            params.push(f.val);
+            return `\`${col}\` = ?`;
+          });
+        if (whereClauses.length > 0) {
+          sql += ` WHERE ` + whereClauses.join(' AND ');
+        }
       }
 
       await execute(sql, params);
@@ -478,8 +486,16 @@ export async function executeDbOperation(reqBody: DbOperationRequest): Promise<D
         sql += ` WHERE \`id\` = ?`;
         params.push(id);
       } else if (filters && filters.length > 0) {
-        const whereClauses = buildWhereClauses(table, filters, params);
-        sql += ` WHERE ` + whereClauses.join(' AND ');
+        const whereClauses = filters
+          .filter((f: any) => f && f.col)
+          .map((f: any) => {
+            const col = f.col.replace(/[^a-zA-Z0-9_]/g, '');
+            params.push(f.val);
+            return `\`${col}\` = ?`;
+          });
+        if (whereClauses.length > 0) {
+          sql += ` WHERE ` + whereClauses.join(' AND ');
+        }
       }
 
       await execute(sql, params);

@@ -146,9 +146,12 @@ export function SortableTaskItem({ task, onDelete, onUpdate, autoOpenTaskId, hid
       const { error } = await supabase.from('tasks').delete().eq('id', task.id);
       if (error) throw error;
       onDelete?.();
+      onUpdate?.();
       toast.success("Task deleted");
     } catch (error: any) {
-      toast.error("Failed to delete task");
+      console.error("Failed to delete task:", error);
+      const msg = typeof error === 'string' ? error : error?.message;
+      toast.error(msg ? `Failed to delete task: ${msg}` : "Failed to delete task");
       setIsDeleting(false);
       setConfirmDelete(false);
     }
