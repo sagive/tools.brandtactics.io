@@ -232,28 +232,43 @@ function ClientBacklinksContent({ clientId }: { clientId: string }) {
             <button
               onClick={() => setActiveCategoryId(null)}
               className={cn(
-                "px-3 py-1.5 rounded-full text-[11px] font-bold transition-all border",
+                "px-3 py-1.5 rounded-full text-[11px] font-bold transition-all border inline-flex items-center gap-1.5",
                 activeCategoryId === null 
                   ? "bg-blue-600 border-blue-600 text-white shadow-sm"
                   : "bg-white border-gray-200 text-gray-500 hover:border-blue-200 hover:text-blue-600"
               )}
             >
-              ALL SOURCES
+              <span>ALL SOURCES</span>
+              <span className={cn(
+                "px-1.5 py-0.5 rounded-full text-[10px] leading-none font-bold",
+                activeCategoryId === null ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-600"
+              )}>
+                {backlinks.length}
+              </span>
             </button>
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setActiveCategoryId(cat.id)}
-                className={cn(
-                  "px-3 py-1.5 rounded-full text-[11px] font-bold transition-all border",
-                  activeCategoryId === cat.id 
-                    ? "bg-blue-600 border-blue-600 text-white shadow-sm"
-                    : "bg-white border-gray-200 text-gray-500 hover:border-blue-200 hover:text-blue-600"
-                )}
-              >
-                {cat.name.toUpperCase()}
-              </button>
-            ))}
+            {categories.map((cat) => {
+              const catCount = backlinks.filter((b) => b.category_id === cat.id).length;
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => setActiveCategoryId(cat.id)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-full text-[11px] font-bold transition-all border inline-flex items-center gap-1.5",
+                    activeCategoryId === cat.id 
+                      ? "bg-blue-600 border-blue-600 text-white shadow-sm"
+                      : "bg-white border-gray-200 text-gray-500 hover:border-blue-200 hover:text-blue-600"
+                  )}
+                >
+                  <span>{cat.name.toUpperCase()}</span>
+                  <span className={cn(
+                    "px-1.5 py-0.5 rounded-full text-[10px] leading-none font-bold",
+                    activeCategoryId === cat.id ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-600"
+                  )}>
+                    {catCount}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
