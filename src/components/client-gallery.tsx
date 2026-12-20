@@ -47,6 +47,56 @@ export default function ClientGallery({ clientId }: { clientId: string }) {
     setIsLoading(false);
   }
 
+  const convertFileToWebp = (file: File, quality = 0.85): Promise<Blob> => {
+    return new Promise((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          let width = img.width;
+          let height = img.height;
+          const maxDim = 1920;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error("Failed to initialize canvas"));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(
+            (blob) => {
+              URL.revokeObjectURL(objectUrl);
+              if (blob) resolve(blob);
+              else reject(new Error("Failed to convert image to WebP"));
+            },
+            "image/webp",
+            quality
+          );
+        } catch (err) {
+          URL.revokeObjectURL(objectUrl);
+          reject(err);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error("Failed to load image"));
+      };
+      img.src = objectUrl;
+    });
+  };
+
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -57,52 +107,51 @@ export default function ClientGallery({ clientId }: { clientId: string }) {
     }
 
     setIsUploading(true);
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
-    const filePath = `${clientId}/${fileName}`;
+    const baseName = file.name.replace(/\.[^/.]+$/, "");
+    const webpFileName = `${baseName}.webp`;
 
     try {
-      // 1. Upload to Storage with explicit Content-Type header so Chrome retains file extensions
-      const { error: uploadError } = await supabase.storage
-        .from("client-assets")
-        .upload(filePath, file, {
-          contentType: file.type || 'image/png',
-          upsert: true
-        });
+      // 1. Convert to WebP
+      const webpBlob = await convertFileToWebp(file, 0.85);
 
-      if (uploadError) throw uploadError;
+      // 2. Upload to /api/media/upload (persisted in MySQL)
+      const formData = new FormData();
+      formData.append("file", webpBlob, webpFileName);
+      formData.append("clientId", clientId);
 
-      // 2. Save to Database
+      const uploadRes = await fetch("/api/media/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const uploadJson = await uploadRes.json();
+      if (!uploadRes.ok || !uploadJson?.url) {
+        throw new Error(uploadJson?.error || "Failed to upload image");
+      }
+
+      // 3. Save to Database
       const { error: dbError } = await supabase
         .from("client_assets")
         .insert([{
           client_id: clientId,
-          storage_path: filePath,
-          file_name: file.name,
-          file_type: file.type
+          storage_path: uploadJson.url,
+          file_name: webpFileName,
+          file_type: "image/webp"
         }]);
 
       if (dbError) throw dbError;
 
-      toast.success("Image uploaded successfully");
+      toast.success("Image uploaded as WebP successfully");
       fetchAssets();
     } catch (error: any) {
-      toast.error("Upload failed: " + error.message);
+      toast.error("Upload failed: " + (error?.message || "Unknown error"));
     } finally {
       setIsUploading(false);
+      e.target.value = "";
     }
   };
 
   const handleDelete = async (asset: Asset) => {
     try {
-      // 1. Delete from Storage
-      const { error: storageError } = await supabase.storage
-        .from("client-assets")
-        .remove([asset.storage_path]);
-
-      if (storageError) throw storageError;
-
-      // 2. Delete from Database
       const { error: dbError } = await supabase
         .from("client_assets")
         .delete()
@@ -114,11 +163,13 @@ export default function ClientGallery({ clientId }: { clientId: string }) {
       fetchAssets();
       if (selectedImage?.id === asset.id) setSelectedImage(null);
     } catch (error: any) {
-      toast.error("Delete failed: " + error.message);
+      toast.error("Delete failed: " + (error?.message || "Unknown error"));
     }
   };
 
   const getPublicUrl = (path: string) => {
+    if (!path) return "";
+    if (/^https?:\/\//i.test(path) || path.startsWith("/")) return path;
     const { data } = supabase.storage.from("client-assets").getPublicUrl(path);
     return data.publicUrl;
   };
