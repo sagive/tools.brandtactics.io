@@ -21,6 +21,7 @@ export default function GlobalTasksPage() {
   const [tasks, setTasks] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [clientFilter, setClientFilter] = useState("");
+  const [assigneeFilter, setAssigneeFilter] = useState("");
   const [showOnlyMyTasks, setShowOnlyMyTasks] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'open' | 'completed'>('open');
   const [miniTaskFilter, setMiniTaskFilter] = useState<'all' | 'mini'>('all');
@@ -168,12 +169,18 @@ export default function GlobalTasksPage() {
     const matchesSearch = t.title?.toLowerCase().includes(search.toLowerCase()) || 
                           t.client?.toLowerCase().includes(search.toLowerCase());
     const matchesClient = clientFilter === "" || t.client === clientFilter;
+    const matchesAssignee =
+      assigneeFilter === ""
+        ? true
+        : assigneeFilter === "__unassigned__"
+          ? (!t.assignee || t.assignee === "Unassigned")
+          : t.assignee === assigneeFilter;
     const matchesMyTasks = !showOnlyMyTasks || (
       (profile?.full_name && t.assignee === profile.full_name) || 
       (profile?.email && t.assignee === profile.email)
     );
     const matchesMiniTask = miniTaskFilter === 'all' || (miniTaskFilter === 'mini' && !!t.is_mini_task);
-    return matchesSearch && matchesClient && matchesMyTasks && matchesMiniTask;
+    return matchesSearch && matchesClient && matchesAssignee && matchesMyTasks && matchesMiniTask;
   });
 
   const orderedTasks = miniTaskFilter === 'mini'
@@ -192,6 +199,9 @@ export default function GlobalTasksPage() {
   const miniTasksCount = tasks.filter(t => !!t.is_mini_task).length;
 
   const uniqueClients = Array.from(new Set(tasks.map(t => t.client).filter(Boolean))).sort();
+  const uniqueAssignees = Array.from(
+    new Set(tasks.map(t => t.assignee).filter((a) => a && a !== "Unassigned"))
+  ).sort();
 
   const pending = orderedTasks.filter(t => t.status === "Pending");
   const active = orderedTasks.filter(t => t.status === "Working on it" || t.status === "Review");
@@ -265,6 +275,21 @@ export default function GlobalTasksPage() {
               ))}
             </SelectContent>
           </Select>
+
+          <select
+            id="filter-assigned-user"
+            aria-label="Filter by assigned user"
+            data-testid="filter-assigned-user"
+            value={assigneeFilter}
+            onChange={(e) => setAssigneeFilter(e.target.value)}
+            className="w-[180px] h-10 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 cursor-pointer"
+          >
+            <option value="">All users</option>
+            <option value="__unassigned__">Unassigned</option>
+            {uniqueAssignees.map(u => (
+              <option key={u as string} value={u as string}>{u as string}</option>
+            ))}
+          </select>
 
           <div className="flex items-center bg-gray-100 p-1 rounded-lg border border-gray-200">
             <Button 
