@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Gauge, Calendar, Pencil, Trash2, Link2, Check } from "lucide-react";
+import { GripVertical, Gauge, Calendar, Pencil, Trash2, Link2, Check, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -197,23 +197,26 @@ export function SortableTaskItem({ task, onDelete, onUpdate, autoOpenTaskId, hid
         </Dialog>
 
         {/* Icons Area (Metadata + Actions) */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Metadata Area (Visible on tablets and up) */}
-          <div className="hidden md:flex items-center text-[11px] sm:text-xs text-gray-500 gap-3">
+          <div className="hidden md:flex items-center text-[11px] sm:text-xs text-gray-500 gap-2">
             {/* Client Box — hidden inside client page, shown in global tasks */}
             {!hideClientBadge && (
-              <Badge variant="outline" data-testid="task-client" className="text-[10px] text-blue-600 bg-blue-50 border-blue-200 uppercase tracking-wide truncate max-w-[130px] shrink-0 font-bold px-1.5 py-0">
+              <Badge variant="outline" data-testid="task-client" className="text-[10px] text-blue-600 bg-blue-50 border-blue-200 uppercase tracking-wide truncate max-w-[120px] shrink-0 font-bold px-1.5 py-0">
                 {task.client}
               </Badge>
             )}
 
-            {/* Unified Actor Flow (Requester -> Assignee) */}
-            <div className="flex items-center gap-1">
-              <TooltipProvider delay={300}>
+            {/* Compact Actor Flow (Requester Icon -> Assignee Icon with Hover Tooltips) */}
+            <div className="flex items-center gap-1 shrink-0">
+              <TooltipProvider delay={150}>
                 <Tooltip>
                   <TooltipTrigger>
-                    <div className="px-2 py-0.5 bg-gray-100 text-gray-500 rounded font-medium text-[10px] border border-gray-200/50 cursor-default">
-                      {task.requester || 'Client'}
+                    <div
+                      className="w-6 h-6 rounded-full bg-gray-100 text-gray-500 border border-gray-200/80 flex items-center justify-center cursor-default shrink-0"
+                      title={`Requested by: ${task.requester || 'Client'}`}
+                    >
+                      <User className="w-3.5 h-3.5" />
                     </div>
                   </TooltipTrigger>
                   <TooltipContent side="top">
@@ -224,19 +227,22 @@ export function SortableTaskItem({ task, onDelete, onUpdate, autoOpenTaskId, hid
               
               <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-gray-300 shrink-0"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               
-              <TooltipProvider delay={300}>
+              <TooltipProvider delay={150}>
                 <Tooltip>
                   <TooltipTrigger>
-                    <div className="px-2 py-0.5 bg-gray-100 text-gray-500 rounded font-medium text-[10px] border border-gray-200/50 flex items-center gap-1.5 cursor-default">
-                      {task.assignee ? (
-                        <>
-                          <div className="w-3 h-3 rounded-full bg-blue-100 flex items-center justify-center text-[7px] font-bold text-blue-600 shrink-0">
-                            {task.assignee.charAt(0).toUpperCase()}
-                          </div>
-                          {task.assignee}
-                        </>
+                    <div
+                      className={cn(
+                        "w-6 h-6 rounded-full border flex items-center justify-center cursor-default shrink-0 text-[10px] font-bold",
+                        task.assignee && task.assignee !== "Unassigned"
+                          ? "bg-blue-50 text-blue-700 border-blue-200"
+                          : "bg-gray-50 text-gray-300 border-gray-200/80"
+                      )}
+                      title={`Assigned to: ${task.assignee || 'Unassigned'}`}
+                    >
+                      {task.assignee && task.assignee !== "Unassigned" ? (
+                        task.assignee.charAt(0).toUpperCase()
                       ) : (
-                        <span className="italic opacity-60 text-gray-400 font-normal">Unassigned</span>
+                        <User className="w-3.5 h-3.5" />
                       )}
                     </div>
                   </TooltipTrigger>
@@ -258,19 +264,21 @@ export function SortableTaskItem({ task, onDelete, onUpdate, autoOpenTaskId, hid
               </Badge>
             )}
 
-            <TooltipProvider delay={300}>
-              <Tooltip>
-                <TooltipTrigger>
-                  <div className="flex items-center gap-1 cursor-default px-0.5">
-                    <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                    <span className="font-medium text-gray-700">{task.due}</span>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent side="top">
-                  <p>Due Date</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <div className="hidden min-[1440px]:flex items-center">
+              <TooltipProvider delay={300}>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <div className="flex items-center gap-1 cursor-default px-0.5">
+                      <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                      <span className="font-medium text-gray-700">{task.due}</span>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">
+                    <p>Due Date</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
 
             <TooltipProvider delay={300}>
               <Tooltip>
@@ -319,6 +327,8 @@ export function SortableTaskItem({ task, onDelete, onUpdate, autoOpenTaskId, hid
             </Select>
           </div>
 
+          {/* Compact Action Icons (Link, Delete, Edit) */}
+          <div className="flex items-center gap-0.5 shrink-0">
           {/* Copy Direct Link Button */}
           <TooltipProvider delay={200}>
             <Tooltip>
@@ -328,7 +338,7 @@ export function SortableTaskItem({ task, onDelete, onUpdate, autoOpenTaskId, hid
                   data-testid="task-copy-link-btn"
                   data-task-id={task.id}
                   onClick={handleCopyTaskLink}
-                  className="cursor-pointer flex items-center justify-center border-0 p-0 outline-none w-7 h-7 rounded-full shrink-0 transition-all text-gray-400 hover:text-blue-600 hover:bg-blue-50 bg-transparent"
+                  className="cursor-pointer flex items-center justify-center border-0 p-0 outline-none w-6 h-6 rounded-full shrink-0 transition-all text-gray-400 hover:text-blue-600 hover:bg-blue-50 bg-transparent"
                   title={copiedLink ? "הקישור הועתק!" : "העתק קישור ישיר למשימה"}
                 >
                   {copiedLink ? (
@@ -355,7 +365,7 @@ export function SortableTaskItem({ task, onDelete, onUpdate, autoOpenTaskId, hid
                   onClick={handleDeleteClick}
                   disabled={isDeleting}
                   className={cn(
-                    "cursor-pointer flex items-center justify-center border-0 p-0 outline-none w-7 h-7 rounded-full shrink-0 transition-all",
+                    "cursor-pointer flex items-center justify-center border-0 p-0 outline-none w-6 h-6 rounded-full shrink-0 transition-all",
                     confirmDelete 
                       ? "bg-red-500 text-white hover:bg-red-600 scale-105 shadow-xs" 
                       : "text-gray-400 hover:text-red-600 hover:bg-red-50 bg-transparent"
@@ -396,9 +406,9 @@ export function SortableTaskItem({ task, onDelete, onUpdate, autoOpenTaskId, hid
                     data-name="edit-task" 
                     data-task-id={task.id} 
                     onClick={() => handleDialogOpenChange(true)}
-                    className="text-gray-400 hover:text-blue-600 cursor-pointer flex items-center justify-center bg-transparent border-0 p-0 outline-none w-7 h-7 rounded-full hover:bg-gray-100 shrink-0"
+                    className="text-gray-400 hover:text-blue-600 cursor-pointer flex items-center justify-center bg-transparent border-0 p-0 outline-none w-6 h-6 rounded-full hover:bg-gray-100 shrink-0"
                   >
-                    <Pencil className="w-4 h-4" />
+                    <Pencil className="w-3.5 h-3.5" />
                   </button>
                 } />
                 <TooltipContent side="top">
@@ -407,6 +417,7 @@ export function SortableTaskItem({ task, onDelete, onUpdate, autoOpenTaskId, hid
               </Tooltip>
             </TooltipProvider>
           )}
+          </div>
         </div>
       </div>
 
